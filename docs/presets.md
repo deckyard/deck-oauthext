@@ -30,7 +30,7 @@ use io;
 def cfg as oauth.Config init oauthext.google($clientId, $clientSecret,
     "https://mail.google.com/");
 def srv as httpd.Server init httpd.listen("127.0.0.1:0");
-def req as oauth.AuthRequest init oauth.authorizeWith($cfg,
+def req as oauth.AuthRequest init oauth.authorizeParams($cfg,
     "http://" + httpd.address($srv) + "/callback",
     {"access_type": "offline", "prompt": "consent"});
 io.printf("open %s\n", $req.url);
@@ -59,7 +59,7 @@ A server that runs the sign-in for another program, handing out the user
 code while the other side waits, polls with `oauth.devicePoll`: one request,
 no waiting, and the provider's error code in the result. For a browser
 sign-in whose PKCE verifier the other side made, it trades the code with
-`oauth.exchangeCodeWith`. The bundled module's guide covers both under
+`oauth.exchangeCodeRaw`. The bundled module's guide covers both under
 "Relaying a sign-in".
 
 For a program with no user at all, use a [service account](service-accounts.md)
