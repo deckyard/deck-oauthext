@@ -11,6 +11,8 @@ Microsoft Entra™ ID, and Google service-account logins from a JSON key file
 a program with no user. The presets were `oauth.google` / `oauth.microsoft` in
 the bundled module up to Jennifer 0.25.
 
+This deck is part of [Deckyard](https://github.com/deckyard), community decks for [Jennifer](https://jennifer-lang.dev/).
+
 Up to 0.3.0 this deck was `@jennifer/oauthext`. To switch, change the `[decks]`
 entry to `"@deckyard/oauthext" = "^0.4.0"` and the imports to `"@deckyard/oauthext/"`.
 
@@ -43,7 +45,7 @@ def cfg as oauth.Config init oauthext.microsoft("common", $clientId, "",
 
 ## Requirements
 
-Jennifer 0.27.0 or newer, the default `jennifer` binary (the deck needs
+Jennifer 0.29.0 or newer, the default `jennifer` binary (the deck needs
 `net`; the stock `jennifer-tiny` has no network driver). RS256 signing for
 service accounts is in the default binary.
 
