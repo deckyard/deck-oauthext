@@ -70,7 +70,7 @@ try {
 ## Moving from `@jennifer/oauthext`
 
 Up to 0.3.0 this deck was `@jennifer/oauthext`. Change the `[decks]` entry to
-`"@deckyard/oauthext" = "^0.5.0"` and the imports:
+`"@deckyard/oauthext" = "^0.6.0"` and the imports:
 
 ```jennifer
 import "@deckyard/oauthext/" as oauthext;

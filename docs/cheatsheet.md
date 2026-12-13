@@ -25,6 +25,7 @@ file or reply past `json`'s decoding caps kind `"limit"`.
 |---|---|---|
 | `oauthext.google(clientId as string, clientSecret as string, scope as string)` | `oauth.Config` | Google™'s token, device and authorization endpoints |
 | `oauthext.microsoft(tenant as string, clientId as string, clientSecret as string, scope as string)` | `oauth.Config` | a Microsoft Entra™ ID tenant's v2.0 token, device and authorization endpoints; the tenant is `common`, `organizations`, `consumers`, a GUID or a domain, anything else is an error |
+| `oauthext.microsoftWith(tenant as string, clientId as string, clientSecret as string, scope as string, opts as MicrosoftOptions)` | `oauth.Config` | `microsoft` on a national cloud's login host (`opts.loginHost`, a bare host name; `""` the global service); the API hosts and scopes stay the caller's |
 
 ## Google service accounts
 
@@ -43,8 +44,17 @@ file or reply past `json`'s decoding caps kind `"limit"`.
 | `oauthext.GOOGLE_AUTHORIZE_URL` | `"https://accounts.google.com/o/oauth2/v2/auth"` | Google's authorization endpoint |
 | `oauthext.GOOGLE_DEVICE_URL` | `"https://oauth2.googleapis.com/device/code"` | Google's device-authorization endpoint |
 | `oauthext.SERVICE_ACCOUNT_LIFETIME` | `3600` | seconds a service-account assertion is valid, Google's maximum |
+| `oauthext.MICROSOFT_LOGIN_GLOBAL` | `"login.microsoftonline.com"` | Microsoft Entra ID's global service, `microsoft`'s login host |
+| `oauthext.MICROSOFT_LOGIN_US_GOVERNMENT` | `"login.microsoftonline.us"` | Microsoft Entra ID for US Government (GCC High, DoD) |
+| `oauthext.MICROSOFT_LOGIN_CHINA` | `"login.partner.microsoftonline.cn"` | Microsoft Entra China operated by 21Vianet |
 
 ## Types
+
+### `MicrosoftOptions`
+
+| Field | Meaning |
+|---|---|
+| `loginHost as string` | the login host of `microsoftWith`'s endpoints, a bare host name; `""` is `MICROSOFT_LOGIN_GLOBAL` |
 
 ### `ServiceAccount`
 

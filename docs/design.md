@@ -50,6 +50,12 @@ It deliberately is not:
   from the tenant instead of reading metadata, because the multi-tenant
   `common`, `organizations` and `consumers` metadata names a placeholder
   issuer that `oauth.discover` cannot use.
+- **National clouds as an option, the login side only.** `microsoftWith`
+  takes the login host in `MicrosoftOptions`, following the `xWith`
+  convention, so the global call stays `microsoft`. It is a host name, not a
+  cloud enum: Microsoft's own pages disagree on China's host, and a new cloud
+  needs no release. The API hosts and scopes per cloud are the caller's, as
+  `@deckyard/onedrive`'s `configAt` and `withGraphUrl` already do.
 - **The key file is checked completely before any request.** It must be a
   service-account key (`"type": "service_account"`) with an e-mail
   `client_email`, exactly one PKCS#8 PEM `private_key`, a `private_key_id`

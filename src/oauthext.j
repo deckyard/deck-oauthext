@@ -43,11 +43,25 @@ export def const GOOGLE_DEVICE_URL as string init "https://oauth2.googleapis.com
 /** The lifetime of a service-account assertion, in seconds: Google's maximum, one hour. */
 export def const SERVICE_ACCOUNT_LIFETIME as int init 3600;
 
+/** The login host of Microsoft Entra ID's global service, `microsoft`'s. */
+export def const MICROSOFT_LOGIN_GLOBAL as string init "login.microsoftonline.com";
+
+/** The login host of Microsoft Entra ID for US Government (GCC High, DoD). */
+export def const MICROSOFT_LOGIN_US_GOVERNMENT as string init "login.microsoftonline.us";
+
+/** The login host of Microsoft Entra China operated by 21Vianet. */
+export def const MICROSOFT_LOGIN_CHINA as string init "login.partner.microsoftonline.cn";
+
 # a tenant is a name Microsoft accepts in the URL path: `common`,
 # `organizations`, `consumers`, a GUID or a domain: dot-separated labels of
 # letters, digits and inner hyphens
 def const TENANT as string init
     '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$';
+
+# a login host: a domain of two labels or more, the tenant's label syntax; no
+# scheme, port or path
+def const LOGIN_HOST as string init
+    '^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$';
 
 # an e-mail address: one `@`, no space or control character before it, a
 # domain after it
@@ -148,11 +162,64 @@ export func microsoft(
     clientId as string,
     clientSecret as string,
     scope as string) {
+    return microsoftWith(
+        $tenant,
+        $clientId,
+        $clientSecret,
+        $scope,
+        MicrosoftOptions{loginHost: ""});
+}
+
+/**
+ * Options for `microsoftWith`.
+ *
+ * @field loginHost {string} the Microsoft Entra login host, a bare host name
+ *   such as `MICROSOFT_LOGIN_US_GOVERNMENT`; `""` is the global service,
+ *   `MICROSOFT_LOGIN_GLOBAL`
+ */
+export def struct MicrosoftOptions {
+    loginHost as string
+};
+
+/**
+ * `microsoft` for a tenant outside Microsoft's global service: the v2.0
+ * endpoints on the login host of a national cloud. Only the login side moves;
+ * the API hosts and scopes of that cloud (`graph.microsoft.us`, ...) are the
+ * caller's.
+ *
+ * @param tenant {string} `common`, `organizations`, `consumers`, the tenant's GUID or one
+ *   of its domains
+ * @param clientId {string} the application (client) id
+ * @param clientSecret {string} the client secret, `""` for a public client
+ * @param scope {string} the space-separated scopes
+ * @param opts {MicrosoftOptions} the login host; `MicrosoftOptions{}` is `microsoft`
+ * @return {oauth.Config} the config
+ * @throws {Error} kind "oauthext" if the tenant is not a GUID, a domain or one of the three
+ *   names, or the login host is not a bare host name
+ * @example
+ *   def cfg as oauth.Config init oauthext.microsoftWith("contoso.onmicrosoft.us", $id, "",
+ *       "https://graph.microsoft.us/.default",
+ *       oauthext.MicrosoftOptions{loginHost: oauthext.MICROSOFT_LOGIN_US_GOVERNMENT});
+ */
+export func microsoftWith(
+    tenant as string,
+    clientId as string,
+    clientSecret as string,
+    scope as string,
+    opts as MicrosoftOptions) {
     if (len($tenant) > 253 or not regex.matches(TENANT, $tenant)) {
         fail("the tenant must be common, organizations, consumers, a GUID or a domain, got " +
             shown($tenant));
     }
-    def base as string init "https://login.microsoftonline.com/" + $tenant + "/oauth2/v2.0";
+    def host as string init $opts.loginHost;
+    if ($host == "") {
+        $host = MICROSOFT_LOGIN_GLOBAL;
+    }
+    if (len($host) > 253 or not regex.matches(LOGIN_HOST, $host)) {
+        fail("the login host must be a host name such as " + MICROSOFT_LOGIN_US_GOVERNMENT +
+            ", got " + shown($host));
+    }
+    def base as string init "https://" + $host + "/" + $tenant + "/oauth2/v2.0";
     return oauth.Config{
         tokenUrl: $base + "/token",
         deviceUrl: $base + "/devicecode",

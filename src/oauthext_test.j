@@ -138,6 +138,109 @@ func testMicrosoftPreset() {
     }
 }
 
+# A national cloud moves the three endpoints to its login host; the path,
+# the tenant and the client fields stay.
+func testMicrosoftWithANationalCloud() {
+    def us as oauth.Config init microsoftWith(
+        "contoso.onmicrosoft.us",
+        "id",
+        "secret",
+        "https://graph.microsoft.us/.default",
+        MicrosoftOptions{loginHost: MICROSOFT_LOGIN_US_GOVERNMENT});
+    testing.assertEqual(
+        $us.tokenUrl,
+        "https://login.microsoftonline.us/contoso.onmicrosoft.us/oauth2/v2.0/token");
+    testing.assertEqual(
+        $us.deviceUrl,
+        "https://login.microsoftonline.us/contoso.onmicrosoft.us/oauth2/v2.0/devicecode");
+    testing.assertEqual(
+        $us.authorizeUrl,
+        "https://login.microsoftonline.us/contoso.onmicrosoft.us/oauth2/v2.0/authorize");
+    testing.assertEqual($us.clientSecret, "secret");
+    testing.assertEqual($us.scope, "https://graph.microsoft.us/.default");
+    def cn as oauth.Config init microsoftWith(
+        "organizations",
+        "id",
+        "",
+        "s",
+        MicrosoftOptions{loginHost: MICROSOFT_LOGIN_CHINA});
+    testing.assertEqual(
+        $cn.tokenUrl,
+        "https://login.partner.microsoftonline.cn/organizations/oauth2/v2.0/token");
+    # any host name, for a host these constants do not name
+    testing.assertEqual(
+        microsoftWith(
+            "common",
+            "id",
+            "",
+            "s",
+            MicrosoftOptions{loginHost: "login.chinacloudapi.cn"}).tokenUrl,
+        "https://login.chinacloudapi.cn/common/oauth2/v2.0/token");
+}
+
+# The zero options are `microsoft`: the global service.
+func testMicrosoftWithNoOptionsIsMicrosoft() {
+    testing.assertEqual(
+        microsoftWith("common", "id", "x", "s", MicrosoftOptions{loginHost: ""}),
+        microsoft("common", "id", "x", "s"));
+    testing.assertEqual(
+        microsoftWith(
+            "common",
+            "id",
+            "x",
+            "s",
+            MicrosoftOptions{loginHost: MICROSOFT_LOGIN_GLOBAL}),
+        microsoft("common", "id", "x", "s"));
+}
+
+func hostRefusal(host as string) as string {
+    try {
+        microsoftWith("common", "id", "", "s", MicrosoftOptions{loginHost: $host});
+    } catch (e) {
+        return $e.kind + ": " + $e.message;
+    }
+    return "";
+}
+
+# The host becomes the authority of every URL, so only a bare host name is
+# taken: no scheme, port, path, user or query, and at least two labels.
+func testMicrosoftWithRefusesAHostThatIsNotAName() {
+    for (def bad in [
+        "https://login.microsoftonline.us",
+        "login.microsoftonline.us/",
+        "login.microsoftonline.us:443",
+        "login.microsoftonline.us/common",
+        "user@login.microsoftonline.us",
+        "login.microsoftonline.us?x",
+        "login.microsoftonline.us.",
+        ".login.microsoftonline.us",
+        "login..microsoftonline.us",
+        "-login.microsoftonline.us",
+        "localhost",
+        " login.microsoftonline.us",
+        "login.microsoftonline.us\n",
+        strings.replicate("a.", 127) + "us"
+    ]) {
+        testing.assertContains(hostRefusal($bad), "oauthext: oauthext: the login host must be");
+    }
+}
+
+# The tenant is checked whatever the cloud.
+func testMicrosoftWithChecksTheTenant() {
+    def msg as string init "";
+    try {
+        microsoftWith(
+            "a/b",
+            "id",
+            "",
+            "s",
+            MicrosoftOptions{loginHost: MICROSOFT_LOGIN_US_GOVERNMENT});
+    } catch (e) {
+        $msg = $e.message;
+    }
+    testing.assertContains($msg, "the tenant must be");
+}
+
 func testMicrosoftRefusesATenantThatIsNotAName() {
     for (def bad in [
         "",

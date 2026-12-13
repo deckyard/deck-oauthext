@@ -14,7 +14,7 @@ the bundled module up to Jennifer 0.25.
 This deck is part of [Deckyard](https://github.com/deckyard), community decks for [Jennifer](https://jennifer-lang.dev/).
 
 Up to 0.3.0 this deck was `@jennifer/oauthext`. To switch, change the `[decks]`
-entry to `"@deckyard/oauthext" = "^0.5.0"` and the imports to `"@deckyard/oauthext/"`.
+entry to `"@deckyard/oauthext" = "^0.6.0"` and the imports to `"@deckyard/oauthext/"`.
 
 **[Documentation](https://deckyard.github.io/deck-oauthext/)**
 

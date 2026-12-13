@@ -78,6 +78,34 @@ The tenant is `common` (work, school and personal accounts), `organizations`,
 the endpoint URL. A public client (device flow) has no secret: pass `""`. Ask
 for `offline_access` to get a refresh token.
 
+### National clouds
+
+A tenant in one of Microsoft's national clouds signs in on that cloud's login
+host. `microsoftWith` takes it as an option; `microsoft` is `microsoftWith`
+with `MicrosoftOptions{}`, the global service:
+
+```jennifer
+def cfg as oauth.Config init oauthext.microsoftWith("contoso.onmicrosoft.us", $clientId, "",
+    "https://graph.microsoft.us/.default offline_access",
+    oauthext.MicrosoftOptions{loginHost: oauthext.MICROSOFT_LOGIN_US_GOVERNMENT});
+```
+
+| Cloud | Constant | Login host |
+|---|---|---|
+| global service | `MICROSOFT_LOGIN_GLOBAL` | `login.microsoftonline.com` |
+| US Government (GCC High, DoD) | `MICROSOFT_LOGIN_US_GOVERNMENT` | `login.microsoftonline.us` |
+| China, operated by 21Vianet | `MICROSOFT_LOGIN_CHINA` | `login.partner.microsoftonline.cn` |
+
+The hosts are those of Microsoft's identity platform documentation; its Graph
+documentation names `login.chinacloudapi.cn` for China, and any bare host name
+is taken. A scheme, port or path is refused, as is a tenant `microsoft` would
+refuse.
+
+Only the login side moves. The API hosts and scopes differ per cloud too
+(Microsoft Graph is `graph.microsoft.us` for GCC High, `dod-graph.microsoft.us`
+for DoD), and the program or the deck using the token sets those. Data of
+personal Microsoft accounts is served only by the global service.
+
 ## Mail
 
 A token for the mail scopes - Google's through the browser sign-in,
