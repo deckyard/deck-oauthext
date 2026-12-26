@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # @deckyard/oauthext
 
 Vendor-specific OAuth2 for the bundled [`oauth`](https://jennifer-lang.dev/modules/oauth.html)
@@ -18,9 +15,6 @@ interpreter:
   JSON key file, with no user and no browser. This opens every Google Cloud™
   API (Cloud Storage, BigQuery™, Pub/Sub) and, with domain-wide delegation,
   Google Workspace™.
-
-The presets were `oauth.google` and `oauth.microsoft` in the bundled module up
-to Jennifer 0.25; [Moving from oauth](migrating.md) shows the change.
 
 ## Conventions
 
@@ -52,10 +46,9 @@ A refusal from the token endpoint keeps the `oauth` module's `oauth.OAuthError`
 `description` fields. The deck passes everything `oauth` throws on unchanged:
 an endpoint that cannot be reached (refused, reset, DNS, TLS) is `http`'s
 `net.NetError` (kind `"net"`, with `op`, `reason`, `sent` and `replied`), a
-reply past `json`'s decoding caps kind `"limit"`, and a request that stalls,
-runs out of time or sends an oversized or malformed reply is whatever the
-bundled `oauth` reports for it (an `oauth.OAuthError` when this was
-written).
+reply past `json`'s decoding caps or an oversized one kind `"limit"`, a
+request that stalls or runs out of time kind `"timeout"`, a reply cut short
+kind `"closed"`, and a malformed reply an `oauth.OAuthError`.
 
 ```jennifer
 use io;
@@ -65,15 +58,6 @@ try {
 } catch (e) {
     io.printf("%s: %s\n", $e.kind, $e.message);
 }
-```
-
-## Moving from `@jennifer/oauthext`
-
-Up to 0.3.0 this deck was `@jennifer/oauthext`. Change the `[decks]` entry to
-`"@deckyard/oauthext" = "^0.6.0"` and the imports:
-
-```jennifer
-import "@deckyard/oauthext/" as oauthext;
 ```
 
 ## Trademarks
