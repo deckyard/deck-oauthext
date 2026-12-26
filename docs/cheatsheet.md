@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # oauthext cheatsheet
 
 Every export of `@deckyard/oauthext`. The guides are listed in
@@ -24,8 +21,8 @@ file or reply past `json`'s decoding caps kind `"limit"`.
 | Function | Returns | Does |
 |---|---|---|
 | `oauthext.google(clientId as string, clientSecret as string, scope as string)` | `oauth.Config` | Google™'s token, device and authorization endpoints |
-| `oauthext.microsoft(tenant as string, clientId as string, clientSecret as string, scope as string)` | `oauth.Config` | a Microsoft Entra™ ID tenant's v2.0 token, device and authorization endpoints; the tenant is `common`, `organizations`, `consumers`, a GUID or a domain, anything else is an error |
-| `oauthext.microsoftWith(tenant as string, clientId as string, clientSecret as string, scope as string, opts as MicrosoftOptions)` | `oauth.Config` | `microsoft` on a national cloud's login host (`opts.loginHost`, a bare host name; `""` the global service); the API hosts and scopes stay the caller's |
+| `oauthext.microsoft(tenant as string, clientId as string, clientSecret as string, scope as string, opts? as MicrosoftOptions)` | `oauth.Config` | a Microsoft Entra™ ID tenant's v2.0 token, device and authorization endpoints; the tenant is `common`, `organizations`, `consumers`, a GUID or a domain, anything else is an error; `opts.loginHost` puts them on a national cloud's login host, while the API hosts and scopes stay the caller's |
+| `oauthext.microsoftWith(tenant, clientId, clientSecret, scope, opts)` | `oauth.Config` | Deprecated for `microsoft`, removed in 0.8.0 |
 
 ## Google service accounts
 
@@ -54,7 +51,7 @@ file or reply past `json`'s decoding caps kind `"limit"`.
 
 | Field | Meaning |
 |---|---|
-| `loginHost as string` | the login host of `microsoftWith`'s endpoints, a bare host name; `""` is `MICROSOFT_LOGIN_GLOBAL` |
+| `loginHost as string init ""` | the login host of `microsoft`'s endpoints, a bare host name; `""` is `MICROSOFT_LOGIN_GLOBAL` |
 
 ### `ServiceAccount`
 

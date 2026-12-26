@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 # pragma-jennifer-capability: net
 
 /**
@@ -65,8 +65,8 @@ def const LOGIN_HOST as string init
 
 # an e-mail address: one `@`, no space or control character before it, a
 # domain after it
-def const EMAIL as string init
-    '^[^@\x00-\x20\x7f-\x9f]+@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$';
+def const EMAIL as string init '^[^@\x00-\x20\x7f-\x9f]+@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?' +
+    '(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)*$';
 
 # control characters, which no scope holds
 def const CONTROL as string init '[\x00-\x1f\x7f-\x9f]';
@@ -131,7 +131,7 @@ func shown(s as string) {
  * @example
  *   def cfg as oauth.Config init oauthext.google($id, $secret, "https://mail.google.com/");
  */
-export func google(clientId as string, clientSecret as string, scope as string) {
+export func google(clientId as string, clientSecret as string, scope as string) as oauth.Config {
     return oauth.Config{
         tokenUrl: GOOGLE_TOKEN_URL,
         deviceUrl: GOOGLE_DEVICE_URL,
@@ -143,70 +143,46 @@ export func google(clientId as string, clientSecret as string, scope as string) 
 }
 
 /**
+ * Settings for `microsoft`: a literal names only the fields it changes.
+ *
+ * @field loginHost {string} the Microsoft Entra login host, a bare host name
+ *   such as `MICROSOFT_LOGIN_US_GOVERNMENT` (default `""`: the global service,
+ *   `MICROSOFT_LOGIN_GLOBAL`)
+ */
+export def struct MicrosoftOptions {
+    loginHost as string init ""
+};
+
+/**
  * A `Config` for a Microsoft Entra ID (Microsoft 365) tenant's v2.0
  * endpoints. Unlike `oauth.discover`, it works for the multi-tenant `common`,
  * `organizations` and `consumers`, whose metadata names a placeholder issuer.
+ * With `opts.loginHost` the endpoints are on the login host of a national
+ * cloud. Only the login side moves; the API hosts and scopes of that cloud
+ * (`graph.microsoft.us`, ...) are the caller's.
  *
- * @param tenant {string} `common`, `organizations`, `consumers`, the tenant's GUID or one of its domains
+ * @param tenant {string} `common`, `organizations`, `consumers`, the tenant's GUID or one of its
+ *   domains
  * @param clientId {string} the application (client) id
  * @param clientSecret {string} the client secret, `""` for a public client
  * @param scope {string} the space-separated scopes
+ * @param opts? {MicrosoftOptions} the login host; left out, the global service
  * @return {oauth.Config} the config
- * @throws {Error} kind "oauthext" if the tenant is not a GUID, a domain or one of the three names
+ * @throws {Error} kind "oauthext" if the tenant is not a GUID, a domain or one of the three
+ *   names, or the login host is not a bare host name
  * @example
  *   def cfg as oauth.Config init oauthext.microsoft("common", $id, "",
  *       "https://outlook.office.com/IMAP.AccessAsUser.All offline_access");
+ *   def gov as oauth.Config init oauthext.microsoft("contoso.onmicrosoft.us", $id, "",
+ *       "https://graph.microsoft.us/.default",
+ *       oauthext.MicrosoftOptions{loginHost: oauthext.MICROSOFT_LOGIN_US_GOVERNMENT});
  */
 export func microsoft(
     tenant as string,
     clientId as string,
     clientSecret as string,
-    scope as string) {
-    return microsoftWith(
-        $tenant,
-        $clientId,
-        $clientSecret,
-        $scope,
-        MicrosoftOptions{loginHost: ""});
-}
-
-/**
- * Options for `microsoftWith`.
- *
- * @field loginHost {string} the Microsoft Entra login host, a bare host name
- *   such as `MICROSOFT_LOGIN_US_GOVERNMENT`; `""` is the global service,
- *   `MICROSOFT_LOGIN_GLOBAL`
- */
-export def struct MicrosoftOptions {
-    loginHost as string
-};
-
-/**
- * `microsoft` for a tenant outside Microsoft's global service: the v2.0
- * endpoints on the login host of a national cloud. Only the login side moves;
- * the API hosts and scopes of that cloud (`graph.microsoft.us`, ...) are the
- * caller's.
- *
- * @param tenant {string} `common`, `organizations`, `consumers`, the tenant's GUID or one
- *   of its domains
- * @param clientId {string} the application (client) id
- * @param clientSecret {string} the client secret, `""` for a public client
- * @param scope {string} the space-separated scopes
- * @param opts {MicrosoftOptions} the login host; `MicrosoftOptions{}` is `microsoft`
- * @return {oauth.Config} the config
- * @throws {Error} kind "oauthext" if the tenant is not a GUID, a domain or one of the three
- *   names, or the login host is not a bare host name
- * @example
- *   def cfg as oauth.Config init oauthext.microsoftWith("contoso.onmicrosoft.us", $id, "",
- *       "https://graph.microsoft.us/.default",
- *       oauthext.MicrosoftOptions{loginHost: oauthext.MICROSOFT_LOGIN_US_GOVERNMENT});
- */
-export func microsoftWith(
-    tenant as string,
-    clientId as string,
-    clientSecret as string,
     scope as string,
-    opts as MicrosoftOptions) {
+    opts? as MicrosoftOptions) as oauth.Config {
     if (len($tenant) > 253 or not regex.matches(TENANT, $tenant)) {
         fail("the tenant must be common, organizations, consumers, a GUID or a domain, got " +
             shown($tenant));
@@ -230,6 +206,27 @@ export func microsoftWith(
     };
 }
 
+/**
+ * `microsoft` with its settings.
+ *
+ * @param tenant {string} the tenant
+ * @param clientId {string} the application (client) id
+ * @param clientSecret {string} the client secret, `""` for a public client
+ * @param scope {string} the space-separated scopes
+ * @param opts {MicrosoftOptions} the login host
+ * @return {oauth.Config} the config
+ * @throws {Error} as `microsoft`
+ * @deprecated use `oauthext.microsoft`; removed in 0.8.0
+ */
+export func microsoftWith(
+    tenant as string,
+    clientId as string,
+    clientSecret as string,
+    scope as string,
+    opts as MicrosoftOptions) as oauth.Config {
+    return microsoft($tenant, $clientId, $clientSecret, $scope, $opts);
+}
+
 # --- Google service accounts ----------------------------------------------
 
 /**
@@ -240,9 +237,10 @@ export func microsoftWith(
  *
  * @param keyJson {string} the key file's content
  * @return {ServiceAccount} the key
- * @throws {Error} kind "oauthext" if it is not such a key file; kind "limit" if it nests past `json`'s decoding caps
+ * @throws {Error} kind "oauthext" if it is not such a key file; kind "limit" if it nests past
+ *   `json`'s decoding caps
  */
-export func serviceAccount(keyJson as string) {
+export func serviceAccount(keyJson as string) as ServiceAccount {
     def key as json.Value;
     try {
         $key = json.decode($keyJson);
@@ -392,7 +390,10 @@ func authority(url as string) {
  * @return {string} the compact signed assertion
  * @throws {Error} kind "oauthext" if the scope or subject is unusable or the key cannot sign
  */
-export func serviceAccountAssertion(sa as ServiceAccount, scope as string, subject as string) {
+export func serviceAccountAssertion(
+    sa as ServiceAccount,
+    scope as string,
+    subject as string) as string {
     if (strings.trim($scope) == "" or regex.matches(CONTROL, $scope)) {
         fail("the scope must be one or more scope URLs separated by spaces, got " + shown($scope));
     }
@@ -423,16 +424,19 @@ export func serviceAccountAssertion(sa as ServiceAccount, scope as string, subje
  * an hour and has no refresh token; call again for a new one.
  *
  * @param keyJson {string} the key file's content
- * @param scope {string} the space-separated scopes, e.g. `https://www.googleapis.com/auth/cloud-platform`
+ * @param scope {string} the space-separated scopes, e.g.
+ *   `https://www.googleapis.com/auth/cloud-platform`
  * @return {oauth.Token} the access token
  * @throws {Error} kind "oauthext" if the key file or scope is unusable
- * @throws {oauth.OAuthError} kind "oauth" if the request fails or Google refuses (its `errorCode`, such as `invalid_grant`)
+ * @throws {oauth.OAuthError} kind "oauth" if Google refuses (its `errorCode`, such as
+ *   `invalid_grant`) or its reply is malformed
+ * @throws {net.NetError} kind "net" if the token endpoint cannot be reached
  * @example
  *   def tok as oauth.Token init oauthext.googleServiceAccount(
  *       fs.readString("service-account.json"),
  *       "https://www.googleapis.com/auth/devstorage.read_only");
  */
-export func googleServiceAccount(keyJson as string, scope as string) {
+export func googleServiceAccount(keyJson as string, scope as string) as oauth.Token {
     return googleServiceAccountAs($keyJson, $scope, "");
 }
 
@@ -445,9 +449,14 @@ export func googleServiceAccount(keyJson as string, scope as string) {
  * @param subject {string} the user's e-mail address, `""` for the account itself
  * @return {oauth.Token} the access token
  * @throws {Error} kind "oauthext" if the key file, scope or subject is unusable
- * @throws {oauth.OAuthError} kind "oauth" if the request fails or Google refuses (its `errorCode`, such as `invalid_grant`)
+ * @throws {oauth.OAuthError} kind "oauth" if Google refuses (its `errorCode`, such as
+ *   `invalid_grant`) or its reply is malformed
+ * @throws {net.NetError} kind "net" if the token endpoint cannot be reached
  */
-export func googleServiceAccountAs(keyJson as string, scope as string, subject as string) {
+export func googleServiceAccountAs(
+    keyJson as string,
+    scope as string,
+    subject as string) as oauth.Token {
     def sa as ServiceAccount init serviceAccount($keyJson);
     def assertion as string init serviceAccountAssertion($sa, $scope, $subject);
     def cfg as oauth.Config init oauth.Config{

@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # Design
 
 ## Scope
@@ -35,10 +32,7 @@ It deliberately is not:
 
 - **Provider knowledge lives outside core.** Core `oauth` keeps the standard
   mechanics; endpoints, key formats and claim conventions of one vendor
-  change on the vendor's schedule, so they belong in a deck. The presets
-  were `oauth.google` and `oauth.microsoft` in the bundled module up to
-  Jennifer 0.25 and moved here with the same parameters (a breaking change in
-  0.26.0; [Moving from oauth](migrating.md) shows it).
+  change on the vendor's schedule, so they belong in a deck.
 - **Generic grant in core, conventions here.** The JWT-bearer grant
   (`oauth.jwtBearer`) and the standard claim set (`oauth.jwtAssertion`, over
   `jwt.signWithKid`) are provider-neutral and live in `oauth`. The deck adds
@@ -50,9 +44,8 @@ It deliberately is not:
   from the tenant instead of reading metadata, because the multi-tenant
   `common`, `organizations` and `consumers` metadata names a placeholder
   issuer that `oauth.discover` cannot use.
-- **National clouds as an option, the login side only.** `microsoftWith`
-  takes the login host in `MicrosoftOptions`, following the `xWith`
-  convention, so the global call stays `microsoft`. It is a host name, not a
+- **National clouds as an option, the login side only.** `microsoft` takes
+  the login host in an optional `MicrosoftOptions`. It is a host name, not a
   cloud enum: Microsoft's own pages disagree on China's host, and a new cloud
   needs no release. The API hosts and scopes per cloud are the caller's, as
   `@deckyard/onedrive`'s `configAt` and `withGraphUrl` already do.
@@ -79,11 +72,11 @@ It deliberately is not:
 - **The token endpoint's answer** is `oauth`'s error, passed on unchanged:
   `oauth.OAuthError` (kind `"oauth"`) with Google's or Microsoft's
   `errorCode` (`invalid_grant`, ...), `description` and `status`, also for a
-  reply `oauth` cannot trust (not JSON, no token, a stall, the 60 s limit).
-- **Generic kinds** come from `oauth` as it throws them. On interpreters with
-  transport error kinds (M28.65) a socket failure (refused, reset, DNS, TLS)
-  is `http`'s `net.NetError` (kind `"net"`) and a reply past `json`'s caps
-  `"limit"`; older ones report those as `oauth.OAuthError` too. A caller that
+  reply `oauth` cannot trust (not JSON, no token). A stall or the whole-request
+  deadline is kind `"timeout"`.
+- **Generic kinds** come from `oauth` as it throws them: a socket failure
+  (refused, reset, DNS, TLS) is `http`'s `net.NetError` (kind `"net"`,
+  M28.65) and a reply past `json`'s caps `"limit"`. A caller that
   must tell "never reached Google" from "Google said no" matches the kind.
 
 ## Security and limits
@@ -126,13 +119,14 @@ otherwise, so CI runs them offline.
 
 ## Dependencies on the interpreter
 
-- The floor is `>=0.29.0`, for `oauth.authorizeParams` and
-  `oauth.exchangeCodeRaw` in the guides; the UTF-8 codecs of
-  `encoding.encode` / `decode` and `strings.replicate` came with 0.27.0. `oauth.jwtBearer`, `oauth.jwtAssertion`
-  and `jwt.signWithKid` are not in 0.25.0, and `oauth.Config.authorizeUrl`
-  and `oauth.Token`'s `idToken` / `extra` came with 0.26.0.
-- `oauth.OAuthError` and its `errorCode` field (M28.51); the `tls` field of
-  `oauth.Config` (M28.47) may be left out of a literal, so the presets work
-  with and without it.
+- The floor is `>=0.31.0`, for the optional options argument and field
+  defaults of `microsoft`; it also covers `oauth.authorizeParams`,
+  `oauth.exchangeCodeRaw`, the UTF-8 codecs of
+  `encoding.encode` / `decode`, `strings.replicate`, `oauth.jwtBearer`,
+  `oauth.jwtAssertion`, `jwt.signWithKid`, `oauth.Config.authorizeUrl` and
+  `oauth.Token`'s `idToken` / `extra`.
+- `oauth.OAuthError` and its `errorCode` field (M28.51); the presets leave
+  the `tlsOptions` field of `oauth.Config` (M28.47) out of their literals, as a
+  bundled module's struct allows.
 - RS256 signing and `http` need the default `jennifer` binary (the `net`
   capability); `jennifer-tiny` cannot run the deck.

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S jennifer run
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 
 /**
  * Log in as a Google service account and list a Cloud Storage bucket:
@@ -25,7 +25,8 @@ def keyPath as string init os.getEnv("GOOGLE_APPLICATION_CREDENTIALS");
 def bucket as string init os.getEnv("BUCKET");
 
 if ($keyPath == "" or $bucket == "") {
-    io.printf("set GOOGLE_APPLICATION_CREDENTIALS to a service-account key file and BUCKET to a bucket\n");
+    io.printf("set GOOGLE_APPLICATION_CREDENTIALS to a service-account key file and BUCKET to a " +
+        "bucket\n");
 } else {
     try {
         def tok as oauth.Token init oauthext.googleServiceAccount(

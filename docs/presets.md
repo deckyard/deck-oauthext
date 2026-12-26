@@ -1,6 +1,3 @@
-<!-- SPDX-License-Identifier: LGPL-3.0-only -->
-<!-- SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev> -->
-
 # Google and Microsoft presets
 
 A preset is an `oauth.Config` with the provider's token, device and
@@ -81,11 +78,10 @@ for `offline_access` to get a refresh token.
 ### National clouds
 
 A tenant in one of Microsoft's national clouds signs in on that cloud's login
-host. `microsoftWith` takes it as an option; `microsoft` is `microsoftWith`
-with `MicrosoftOptions{}`, the global service:
+host, which `microsoft` takes as an option (left out, the global service):
 
 ```jennifer
-def cfg as oauth.Config init oauthext.microsoftWith("contoso.onmicrosoft.us", $clientId, "",
+def cfg as oauth.Config init oauthext.microsoft("contoso.onmicrosoft.us", $clientId, "",
     "https://graph.microsoft.us/.default offline_access",
     oauthext.MicrosoftOptions{loginHost: oauthext.MICROSOFT_LOGIN_US_GOVERNMENT});
 ```

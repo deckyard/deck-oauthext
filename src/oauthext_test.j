@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-3.0-only
 # SPDX-FileCopyrightText: Copyright (C) 2026 mplx <mplx@jennifer-lang.dev>
-# pragma-jennifer-version: >=0.29.0
+# pragma-jennifer-version: >=0.31.0
 
 /**
  * White-box tests for oauthext: jennifer test src/oauthext_test.j
@@ -133,15 +133,20 @@ func testMicrosoftPreset() {
         $c.authorizeUrl,
         "https://login.microsoftonline.com/contoso.onmicrosoft.com/oauth2/v2.0/authorize");
     testing.assertEqual($c.clientSecret, "");
-    for (def ok in ["common", "organizations", "consumers", "72f988bf-86f1-41af-91ab-2d7cd011db47"]) {
+    for (def ok in [
+        "common",
+        "organizations",
+        "consumers",
+        "72f988bf-86f1-41af-91ab-2d7cd011db47"
+    ]) {
         testing.assertContains(microsoft($ok, "id", "", "s").tokenUrl, "/" + $ok + "/oauth2/");
     }
 }
 
 # A national cloud moves the three endpoints to its login host; the path,
 # the tenant and the client fields stay.
-func testMicrosoftWithANationalCloud() {
-    def us as oauth.Config init microsoftWith(
+func testMicrosoftOnANationalCloud() {
+    def us as oauth.Config init microsoft(
         "contoso.onmicrosoft.us",
         "id",
         "secret",
@@ -158,7 +163,7 @@ func testMicrosoftWithANationalCloud() {
         "https://login.microsoftonline.us/contoso.onmicrosoft.us/oauth2/v2.0/authorize");
     testing.assertEqual($us.clientSecret, "secret");
     testing.assertEqual($us.scope, "https://graph.microsoft.us/.default");
-    def cn as oauth.Config init microsoftWith(
+    def cn as oauth.Config init microsoft(
         "organizations",
         "id",
         "",
@@ -169,7 +174,7 @@ func testMicrosoftWithANationalCloud() {
         "https://login.partner.microsoftonline.cn/organizations/oauth2/v2.0/token");
     # any host name, for a host these constants do not name
     testing.assertEqual(
-        microsoftWith(
+        microsoft(
             "common",
             "id",
             "",
@@ -178,24 +183,25 @@ func testMicrosoftWithANationalCloud() {
         "https://login.chinacloudapi.cn/common/oauth2/v2.0/token");
 }
 
-# The zero options are `microsoft`: the global service.
-func testMicrosoftWithNoOptionsIsMicrosoft() {
+# The default and empty login hosts are the global service, and the
+# deprecated twin gives the same config.
+func testMicrosoftDefaultsToTheGlobalService() {
+    for (def o in [MicrosoftOptions{}, MicrosoftOptions{loginHost: ""}]) {
+        testing.assertEqual(
+            microsoft("common", "id", "x", "s", $o),
+            microsoft("common", "id", "x", "s"));
+        testing.assertEqual(
+            microsoftWith("common", "id", "x", "s", $o),
+            microsoft("common", "id", "x", "s"));
+    }
     testing.assertEqual(
-        microsoftWith("common", "id", "x", "s", MicrosoftOptions{loginHost: ""}),
-        microsoft("common", "id", "x", "s"));
-    testing.assertEqual(
-        microsoftWith(
-            "common",
-            "id",
-            "x",
-            "s",
-            MicrosoftOptions{loginHost: MICROSOFT_LOGIN_GLOBAL}),
+        microsoft("common", "id", "x", "s", MicrosoftOptions{loginHost: MICROSOFT_LOGIN_GLOBAL}),
         microsoft("common", "id", "x", "s"));
 }
 
 func hostRefusal(host as string) as string {
     try {
-        microsoftWith("common", "id", "", "s", MicrosoftOptions{loginHost: $host});
+        microsoft("common", "id", "", "s", MicrosoftOptions{loginHost: $host});
     } catch (e) {
         return $e.kind + ": " + $e.message;
     }
@@ -204,7 +210,7 @@ func hostRefusal(host as string) as string {
 
 # The host becomes the authority of every URL, so only a bare host name is
 # taken: no scheme, port, path, user or query, and at least two labels.
-func testMicrosoftWithRefusesAHostThatIsNotAName() {
+func testMicrosoftRefusesAHostThatIsNotAName() {
     for (def bad in [
         "https://login.microsoftonline.us",
         "login.microsoftonline.us/",
@@ -226,15 +232,10 @@ func testMicrosoftWithRefusesAHostThatIsNotAName() {
 }
 
 # The tenant is checked whatever the cloud.
-func testMicrosoftWithChecksTheTenant() {
+func testMicrosoftChecksTheTenantOnAnyHost() {
     def msg as string init "";
     try {
-        microsoftWith(
-            "a/b",
-            "id",
-            "",
-            "s",
-            MicrosoftOptions{loginHost: MICROSOFT_LOGIN_US_GOVERNMENT});
+        microsoft("a/b", "id", "", "s", MicrosoftOptions{loginHost: MICROSOFT_LOGIN_US_GOVERNMENT});
     } catch (e) {
         $msg = $e.message;
     }
@@ -364,7 +365,8 @@ func testTheAssertionFollowsGoogleConventions() {
 }
 
 func testTheAssertionRefusesABadScopeOrSubject() {
-    def sa as ServiceAccount init serviceAccount(keyFile("https://oauth2.googleapis.com/token").file);
+    def sa as ServiceAccount init
+        serviceAccount(keyFile("https://oauth2.googleapis.com/token").file);
     for (def bad in ["", "   ", "a\nb"]) {
         def msg as string init "";
         try {
