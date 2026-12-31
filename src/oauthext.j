@@ -41,6 +41,13 @@ export def const GOOGLE_AUTHORIZE_URL as string init "https://accounts.google.co
 export def const GOOGLE_DEVICE_URL as string init "https://oauth2.googleapis.com/device/code";
 
 /** The lifetime of a service-account assertion, in seconds: Google's maximum, one hour. */
+export def const SERVICE_ACCOUNT_LIFETIME_SEC as int init 3600;
+
+/**
+ * `SERVICE_ACCOUNT_LIFETIME_SEC` under its former name.
+ *
+ * @deprecated use `oauthext.SERVICE_ACCOUNT_LIFETIME_SEC`; removed in 0.9.0
+ */
 export def const SERVICE_ACCOUNT_LIFETIME as int init 3600;
 
 /** The login host of Microsoft Entra ID's global service, `microsoft`'s. */
@@ -206,27 +213,6 @@ export func microsoft(
     };
 }
 
-/**
- * `microsoft` with its settings.
- *
- * @param tenant {string} the tenant
- * @param clientId {string} the application (client) id
- * @param clientSecret {string} the client secret, `""` for a public client
- * @param scope {string} the space-separated scopes
- * @param opts {MicrosoftOptions} the login host
- * @return {oauth.Config} the config
- * @throws {Error} as `microsoft`
- * @deprecated use `oauthext.microsoft`; removed in 0.8.0
- */
-export func microsoftWith(
-    tenant as string,
-    clientId as string,
-    clientSecret as string,
-    scope as string,
-    opts as MicrosoftOptions) as oauth.Config {
-    return microsoft($tenant, $clientId, $clientSecret, $scope, $opts);
-}
-
 # --- Google service accounts ----------------------------------------------
 
 /**
@@ -381,7 +367,7 @@ func authority(url as string) {
 /**
  * The signed assertion a service account trades for a token: RS256, `kid` the
  * key's id, `iss` the account, `aud` the token endpoint, `scope` as a claim,
- * valid for `SERVICE_ACCOUNT_LIFETIME` seconds. A non-empty `subject` is the
+ * valid for `SERVICE_ACCOUNT_LIFETIME_SEC` seconds. A non-empty `subject` is the
  * user the account acts for (Google Workspace domain-wide delegation).
  *
  * @param sa {ServiceAccount} the key, from `serviceAccount`
@@ -408,7 +394,7 @@ export func serviceAccountAssertion(
             $sa.clientEmail,
             $subject,
             $sa.tokenUri,
-            SERVICE_ACCOUNT_LIFETIME,
+            SERVICE_ACCOUNT_LIFETIME_SEC,
             $extra,
             encoding.encode("utf-8", $sa.privateKey),
             $sa.privateKeyId);

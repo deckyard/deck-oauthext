@@ -183,15 +183,11 @@ func testMicrosoftOnANationalCloud() {
         "https://login.chinacloudapi.cn/common/oauth2/v2.0/token");
 }
 
-# The default and empty login hosts are the global service, and the
-# deprecated twin gives the same config.
+# The default and empty login hosts are the global service.
 func testMicrosoftDefaultsToTheGlobalService() {
     for (def o in [MicrosoftOptions{}, MicrosoftOptions{loginHost: ""}]) {
         testing.assertEqual(
             microsoft("common", "id", "x", "s", $o),
-            microsoft("common", "id", "x", "s"));
-        testing.assertEqual(
-            microsoftWith("common", "id", "x", "s", $o),
             microsoft("common", "id", "x", "s"));
     }
     testing.assertEqual(
@@ -583,4 +579,9 @@ func testAnUnreachableEndpointIsANetError() {
         testing.assertEqual($e.kind, "net");
         testing.assertEqual($e.reason, "refused");
     }
+}
+
+func testTheLifetimeConstantKeepsItsFormerName() {
+    testing.assertEqual(SERVICE_ACCOUNT_LIFETIME_SEC, 3600);
+    testing.assertEqual(SERVICE_ACCOUNT_LIFETIME, SERVICE_ACCOUNT_LIFETIME_SEC);
 }

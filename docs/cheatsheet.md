@@ -22,7 +22,6 @@ file or reply past `json`'s decoding caps kind `"limit"`.
 |---|---|---|
 | `oauthext.google(clientId as string, clientSecret as string, scope as string)` | `oauth.Config` | Google™'s token, device and authorization endpoints |
 | `oauthext.microsoft(tenant as string, clientId as string, clientSecret as string, scope as string, opts? as MicrosoftOptions)` | `oauth.Config` | a Microsoft Entra™ ID tenant's v2.0 token, device and authorization endpoints; the tenant is `common`, `organizations`, `consumers`, a GUID or a domain, anything else is an error; `opts.loginHost` puts them on a national cloud's login host, while the API hosts and scopes stay the caller's |
-| `oauthext.microsoftWith(tenant, clientId, clientSecret, scope, opts)` | `oauth.Config` | Deprecated for `microsoft`, removed in 0.8.0 |
 
 ## Google service accounts
 
@@ -40,7 +39,8 @@ file or reply past `json`'s decoding caps kind `"limit"`.
 | `oauthext.GOOGLE_TOKEN_URL` | `"https://oauth2.googleapis.com/token"` | Google's token endpoint |
 | `oauthext.GOOGLE_AUTHORIZE_URL` | `"https://accounts.google.com/o/oauth2/v2/auth"` | Google's authorization endpoint |
 | `oauthext.GOOGLE_DEVICE_URL` | `"https://oauth2.googleapis.com/device/code"` | Google's device-authorization endpoint |
-| `oauthext.SERVICE_ACCOUNT_LIFETIME` | `3600` | seconds a service-account assertion is valid, Google's maximum |
+| `oauthext.SERVICE_ACCOUNT_LIFETIME_SEC` | `3600` | seconds a service-account assertion is valid, Google's maximum |
+| `oauthext.SERVICE_ACCOUNT_LIFETIME` | `3600` | deprecated name of `SERVICE_ACCOUNT_LIFETIME_SEC`, removed in 0.9.0 |
 | `oauthext.MICROSOFT_LOGIN_GLOBAL` | `"login.microsoftonline.com"` | Microsoft Entra ID's global service, `microsoft`'s login host |
 | `oauthext.MICROSOFT_LOGIN_US_GOVERNMENT` | `"login.microsoftonline.us"` | Microsoft Entra ID for US Government (GCC High, DoD) |
 | `oauthext.MICROSOFT_LOGIN_CHINA` | `"login.partner.microsoftonline.cn"` | Microsoft Entra China operated by 21Vianet |

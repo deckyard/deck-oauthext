@@ -63,7 +63,7 @@ def tok as oauth.Token init oauthext.googleServiceAccountAs($keyJson,
 `oauthext.serviceAccountAssertion(sa, scope, subject)` gives the signed
 assertion on its own, for a token endpoint you call yourself. It is RS256 with
 `kid` = `private_key_id`, `iss` = `client_email`, `aud` = `token_uri`,
-`iat` = now, `exp` = now + `SERVICE_ACCOUNT_LIFETIME` (3600, Google's maximum)
+`iat` = now, `exp` = now + `SERVICE_ACCOUNT_LIFETIME_SEC` (3600, Google's maximum)
 and `scope`, plus `sub` when a subject is given. It is built with the bundled
 module's `oauth.jwtAssertion` and redeemed with `oauth.jwtBearer`.
 

@@ -38,7 +38,7 @@ It deliberately is not:
   `jwt.signWithKid`) are provider-neutral and live in `oauth`. The deck adds
   only Google's choices: RS256, `kid` the key's `private_key_id`, `iss` the
   account, `aud` the token URI, `scope` as an extra claim, `sub` the user for
-  domain-wide delegation, and a lifetime of `SERVICE_ACCOUNT_LIFETIME`
+  domain-wide delegation, and a lifetime of `SERVICE_ACCOUNT_LIFETIME_SEC`
   (3600 s, Google's maximum).
 - **Microsoft™ tenants by name.** `microsoft` builds the v2.0 endpoint URLs
   from the tenant instead of reading metadata, because the multi-tenant
